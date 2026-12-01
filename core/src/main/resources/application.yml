@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: rise-core
+  datasource:
+    url: ${RISE_DB_URL:jdbc:postgresql://localhost:5432/rise}
+    username: ${RISE_DB_USER:rise}
+    password: ${RISE_DB_PASSWORD:rise}
+  flyway:
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${RISE_REDIS_HOST:localhost}
+      port: ${RISE_REDIS_PORT:6379}
+      password: ${RISE_REDIS_PASSWORD:}
+
+server:
+  port: 8080
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+rise:
+  version: 0.1.0

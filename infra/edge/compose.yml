@@ -1,0 +1,21 @@
+# Shared edge proxy for the VPS (decision T15).
+# Owns port 443 and forwards each TLS connection, still encrypted, to the right project's Caddy
+# by the hostname the client asked for (SNI). It holds no certificates.
+# Run from /opt/edge: docker compose up -d
+name: edge
+
+services:
+  sni:
+    image: nginx:1.27-alpine
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - edge
+    mem_limit: 64m
+    restart: unless-stopped
+
+networks:
+  edge:
+    external: true

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Bank payment file fixtures must keep their exact bytes (CRLF line endings)
+core/src/test/resources/bankfiles/** -text

@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info:
+  title: Rise API
+  version: 0.1.0
+  description: >
+    Rise Core REST API. This file is the source of truth: server interfaces and
+    app clients are generated from it. See CLAUDE.md for the conventions.
+servers:
+  - url: https://rise-api.91-108-113-173.sslip.io/api/v1
+    description: Staging
+paths:
+  /public/ping:
+    get:
+      operationId: ping
+      summary: Check that the API is reachable
+      tags: [platform]
+      responses:
+        "200":
+          description: The API is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ping"
+components:
+  schemas:
+    Ping:
+      type: object
+      required: [status, service, version]
+      properties:
+        status:
+          type: string
+          example: ok
+        service:
+          type: string
+          example: rise-core
+        version:
+          type: string
+          example: 0.1.0
