@@ -7,6 +7,8 @@ spring:
     password: ${RISE_DB_PASSWORD:rise}
   flyway:
     locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
   data:
     redis:
       host: ${RISE_REDIS_HOST:localhost}
@@ -40,6 +42,29 @@ openapi:
 
 rise:
   version: 0.1.0
+  environment: ${RISE_ENVIRONMENT:local}
+  jwt:
+    # Ed25519 private key: PKCS#8 PEM, the PEM base64-encoded on one line, or a JWK.
+    # Empty in local and test runs: an ephemeral key is generated (with a warning).
+    private-key: ${RISE_JWT_PRIVATE_KEY:}
+    # Public keys of previous signing keys (";"-separated), valid until their tokens expire.
+    previous-public-keys: ${RISE_JWT_PREVIOUS_PUBLIC_KEYS:}
+  security:
+    # How long a checked session is trusted before it is checked again (revocation delay)
+    session-cache-ttl: 30s
+  settings:
+    cache-ttl: 30s
+  bootstrap:
+    admin-email: ${RISE_BOOTSTRAP_ADMIN_EMAIL:}
+    admin-password: ${RISE_BOOTSTRAP_ADMIN_PASSWORD:}
+  seed:
+    staging: ${RISE_SEED_STAGING:false}
+  delivery:
+    # "fake" logs codes (FAKE-CODE ...) and links (FAKE-EMAIL ...) instead of sending them
+    codes: ${RISE_CODE_DELIVERY:fake}
+    emails: ${RISE_EMAIL_DELIVERY:fake}
+  # Rise Admin address, used in invitation and password-reset links
+  admin-url: ${RISE_ADMIN_URL:http://localhost:5174}
   cors:
     # Web app origins allowed to call the API (local Vite dev servers by default)
     allowed-origins: ${RISE_CORS_ORIGINS:http://localhost:5173,http://localhost:5174}
