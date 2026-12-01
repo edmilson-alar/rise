@@ -1,0 +1,8 @@
+# Generated code: analysed, but lints that the generator does not follow are switched off
+analyzer:
+  errors:
+    unused_import: ignore
+    unnecessary_import: ignore
+    deprecated_member_use: ignore
+linter:
+  rules: []
