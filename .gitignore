@@ -31,3 +31,7 @@ Thumbs.db
 # Database dumps
 *.dump
 *.sql.gz
+e2e/.results/
+
+# Playwright run output (screenshots in apps/web/e2e/screenshots are committed)
+apps/web/e2e/.results/

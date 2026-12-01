@@ -1,29 +1,50 @@
-import { usePing } from "@rise/api";
-import { AppShell, Button, Card } from "@rise/ui";
+import type { Me } from "@rise/api";
+import { AuthProvider, RequireAuth } from "@rise/auth";
+import { I18nextProvider, initI18n } from "@rise/i18n";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState, type ReactNode } from "react";
+import { Outlet, type RouteObject } from "react-router";
 
-/** Sprint 1 starter page: brand frame and the staging API status. */
-export function App() {
-  const ping = usePing();
+import { HomePage } from "./screens/home/HomePage";
+import { SignInPage } from "./screens/p01-sign-in/SignInPage";
+import { PortalShell } from "./shell/PortalShell";
+import { APP_VERSION } from "./version";
+
+const merchantRoles = new Set(["merchant-owner", "store-manager", "store-staff"]);
+
+/** The portal admits users with a merchant role; the core still checks every call. */
+export const admitsMerchant = (me: Me) => me.roles.some((g) => merchantRoles.has(g.role));
+
+export const routes: RouteObject[] = [
+  { path: "/sign-in", element: <SignInPage /> },
+  {
+    element: (
+      <RequireAuth>
+        <PortalShell>
+          <Outlet />
+        </PortalShell>
+      </RequireAuth>
+    ),
+    children: [{ index: true, element: <HomePage /> }],
+  },
+];
+
+export function AppProviders({ children }: { children: ReactNode }) {
+  const [i18n] = useState(() => initI18n("pt"));
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1 } } }));
   return (
-    <AppShell title="Rise Merchant Portal">
-      <Card>
-        <h2 className="mb-2 text-xl font-semibold">Bem-vindo</h2>
-        <p className="mb-4 text-muted">Portal do comerciante: lojas, catálogo, relatórios e pagamentos.</p>
-        {ping.isPending && <p>A ligar ao servidor…</p>}
-        {ping.isError && (
-          <div className="flex items-center gap-3">
-            <p className="text-danger">Sem ligação ao servidor</p>
-            <Button variant="secondary" onClick={() => ping.refetch()}>
-              Tentar de novo
-            </Button>
-          </div>
-        )}
-        {ping.data && (
-          <p className="text-success">
-            Servidor: {ping.data.data.status} ({ping.data.data.service} {ping.data.data.version})
-          </p>
-        )}
-      </Card>
-    </AppShell>
+    <I18nextProvider i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider
+          app="merchant-portal"
+          version={APP_VERSION}
+          refreshStorage="local"
+          admits={admitsMerchant}
+          language={() => i18n.language}
+        >
+          {children}
+        </AuthProvider>
+      </QueryClientProvider>
+    </I18nextProvider>
   );
 }
