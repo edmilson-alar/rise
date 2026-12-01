@@ -1,7 +1,7 @@
 name: customer
 description: Rise, the Rise app for the customer role.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 resolution: workspace
 
 environment:
@@ -10,10 +10,18 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_riverpod: ^3.3.2
+  go_router: ^17.5.0
   rise_api:
     path: ../../packages/rise_api
+  rise_auth:
+    path: ../../packages/rise_auth
+  rise_core_ui:
+    path: ../../packages/rise_core_ui
   rise_design:
     path: ../../packages/rise_design
+  rise_l10n:
+    path: ../../packages/rise_l10n
 
 dev_dependencies:
   flutter_test:
