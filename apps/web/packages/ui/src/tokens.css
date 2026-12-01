@@ -37,6 +37,7 @@
 
 :root {
   --rise-color-brand-primary: #EFAC1D;
+  --rise-color-brand-primary-pressed: #D9970F;
   --rise-color-brand-on-primary: #212121;
   --rise-color-brand-ink: #212121;
   --rise-color-brand-pattern: #534832;
@@ -49,20 +50,28 @@
   --rise-color-neutral-800: #2D2B25;
   --rise-color-neutral-900: #212121;
   --rise-color-semantic-success: #2E7D32;
+  --rise-color-semantic-success-soft: #EDF5EE;
   --rise-color-semantic-warning: #B26A00;
+  --rise-color-semantic-warning-soft: #FBF3E6;
   --rise-color-semantic-danger: #C62828;
+  --rise-color-semantic-danger-soft: #FBECEC;
   --rise-color-semantic-info: #1565C0;
-  --rise-color-surface-background: #F6F6F4;
+  --rise-color-semantic-info-soft: #EAF1FA;
+  --rise-color-surface-background: #FFFFFF;
+  --rise-color-surface-sunken: #F6F6F4;
   --rise-color-surface-card: #FFFFFF;
   --rise-color-surface-text-primary: #212121;
   --rise-color-surface-text-secondary: #55554F;
   --rise-color-surface-border: #D9D9D3;
-  --rise-font-size-display: 32px;
-  --rise-font-size-title: 22px;
-  --rise-font-size-headline: 18px;
-  --rise-font-size-body: 16px;
-  --rise-font-size-label: 14px;
   --rise-font-size-caption: 12px;
+  --rise-font-size-label: 14px;
+  --rise-font-size-body: 16px;
+  --rise-font-size-headline: 18px;
+  --rise-font-size-body-large: 20px;
+  --rise-font-size-title: 22px;
+  --rise-font-size-title-large: 28px;
+  --rise-font-size-display: 32px;
+  --rise-font-size-hero: 40px;
   --rise-space-xxs: 4px;
   --rise-space-xs: 8px;
   --rise-space-sm: 12px;
@@ -74,5 +83,12 @@
   --rise-radius-md: 12px;
   --rise-radius-lg: 20px;
   --rise-radius-full: 999px;
+  --rise-control-web-compact: 32px;
+  --rise-control-web: 40px;
+  --rise-control-phone: 56px;
+  --rise-control-counter: 64px;
+  --rise-control-courier: 72px;
+  --rise-motion-fast: 120ms;
+  --rise-motion-base: 200ms;
   --rise-font-family: "Selawik", "Segoe UI", system-ui, sans-serif;
 }
