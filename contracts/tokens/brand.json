@@ -1,0 +1,67 @@
+{
+  "$description": "Rise design tokens. Source of truth for Flutter (rise_design) and web (@rise/ui). Colours extracted from the brand files in Rise/Estacionario on 1 Dec 2026; to be confirmed by the product owner. Regenerate outputs with: node contracts/tokens/generate.mjs",
+  "color": {
+    "brand": {
+      "primary": "#EFAC1D",
+      "onPrimary": "#212121",
+      "ink": "#212121",
+      "pattern": "#534832"
+    },
+    "neutral": {
+      "0": "#FFFFFF",
+      "50": "#F6F6F4",
+      "100": "#ECECE8",
+      "200": "#D9D9D3",
+      "400": "#8C8C86",
+      "600": "#55554F",
+      "800": "#2D2B25",
+      "900": "#212121"
+    },
+    "semantic": {
+      "success": "#2E7D32",
+      "warning": "#B26A00",
+      "danger": "#C62828",
+      "info": "#1565C0"
+    },
+    "surface": {
+      "background": "#F6F6F4",
+      "card": "#FFFFFF",
+      "textPrimary": "#212121",
+      "textSecondary": "#55554F",
+      "border": "#D9D9D3"
+    }
+  },
+  "font": {
+    "family": "Selawik",
+    "files": {
+      "300": "selawkl",
+      "350": "selawksl",
+      "400": "selawk",
+      "600": "selawksb",
+      "700": "selawkb"
+    },
+    "size": {
+      "display": 32,
+      "title": 22,
+      "headline": 18,
+      "body": 16,
+      "label": 14,
+      "caption": 12
+    }
+  },
+  "space": {
+    "xxs": 4,
+    "xs": 8,
+    "sm": 12,
+    "md": 16,
+    "lg": 24,
+    "xl": 32,
+    "xxl": 48
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 20,
+    "full": 999
+  }
+}

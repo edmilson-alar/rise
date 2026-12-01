@@ -1,0 +1,78 @@
+/* GENERATED from contracts/tokens/brand.json by contracts/tokens/generate.mjs. Do not edit. */
+
+@font-face {
+  font-family: "Selawik";
+  font-weight: 300;
+  font-display: swap;
+  src: url("./fonts/selawkl.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Selawik";
+  font-weight: 350;
+  font-display: swap;
+  src: url("./fonts/selawksl.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Selawik";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/selawk.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Selawik";
+  font-weight: 600;
+  font-display: swap;
+  src: url("./fonts/selawksb.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Selawik";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/selawkb.woff2") format("woff2");
+}
+
+:root {
+  --rise-color-brand-primary: #EFAC1D;
+  --rise-color-brand-on-primary: #212121;
+  --rise-color-brand-ink: #212121;
+  --rise-color-brand-pattern: #534832;
+  --rise-color-neutral-0: #FFFFFF;
+  --rise-color-neutral-50: #F6F6F4;
+  --rise-color-neutral-100: #ECECE8;
+  --rise-color-neutral-200: #D9D9D3;
+  --rise-color-neutral-400: #8C8C86;
+  --rise-color-neutral-600: #55554F;
+  --rise-color-neutral-800: #2D2B25;
+  --rise-color-neutral-900: #212121;
+  --rise-color-semantic-success: #2E7D32;
+  --rise-color-semantic-warning: #B26A00;
+  --rise-color-semantic-danger: #C62828;
+  --rise-color-semantic-info: #1565C0;
+  --rise-color-surface-background: #F6F6F4;
+  --rise-color-surface-card: #FFFFFF;
+  --rise-color-surface-text-primary: #212121;
+  --rise-color-surface-text-secondary: #55554F;
+  --rise-color-surface-border: #D9D9D3;
+  --rise-font-size-display: 32px;
+  --rise-font-size-title: 22px;
+  --rise-font-size-headline: 18px;
+  --rise-font-size-body: 16px;
+  --rise-font-size-label: 14px;
+  --rise-font-size-caption: 12px;
+  --rise-space-xxs: 4px;
+  --rise-space-xs: 8px;
+  --rise-space-sm: 12px;
+  --rise-space-md: 16px;
+  --rise-space-lg: 24px;
+  --rise-space-xl: 32px;
+  --rise-space-xxl: 48px;
+  --rise-radius-sm: 8px;
+  --rise-radius-md: 12px;
+  --rise-radius-lg: 20px;
+  --rise-radius-full: 999px;
+  --rise-font-family: "Selawik", "Segoe UI", system-ui, sans-serif;
+}

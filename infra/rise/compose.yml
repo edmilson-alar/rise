@@ -10,7 +10,8 @@ services:
       RISE_DOMAIN: ${RISE_DOMAIN:?RISE_DOMAIN missing in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./www:/srv:ro
+      - ./www:/srv/site:ro
+      - ${RISE_WEB_DIR:-/opt/rise-web}:/srv/apps:ro
       - caddy-data:/data
       - caddy-config:/config
     networks:
@@ -22,7 +23,9 @@ services:
     restart: unless-stopped
 
   core:
-    build: ../../core
+    build:
+      context: ../..
+      dockerfile: core/Dockerfile
     image: rise-core:local
     environment:
       RISE_DB_URL: jdbc:postgresql://postgres:5432/rise
@@ -31,6 +34,9 @@ services:
       RISE_REDIS_HOST: redis
       RISE_REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD missing in .env}
       JAVA_OPTS: -Xms256m -Xmx512m -XX:+ExitOnOutOfMemoryError
+      RISE_ENVIRONMENT: ${RISE_ENVIRONMENT:-staging}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      RISE_CORS_ORIGINS: https://rise-merchant.${RISE_DOMAIN},https://rise-admin.${RISE_DOMAIN}
     volumes:
       - bank-files:/data/bank
     depends_on:
@@ -81,6 +87,30 @@ services:
       - bank-files:/home/bank/incoming
       - ./sftp/keys:/home/bank/.ssh/keys:ro
     mem_limit: 64m
+    restart: unless-stopped
+
+  # Nightly database backup (S1-09). Local copies always; copies to Cloudflare R2 only when
+  # both the R2 keys and an encryption recipient are set in .env (owner action #2).
+  backup:
+    build: ./backup
+    image: rise-backup:local
+    environment:
+      PGHOST: postgres
+      PGUSER: rise
+      PGDATABASE: rise
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET: ${R2_BUCKET:-rise-backups}
+    volumes:
+      - ${RISE_BACKUP_DIR:-/opt/rise-backups}:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 128m
     restart: unless-stopped
 
 networks:

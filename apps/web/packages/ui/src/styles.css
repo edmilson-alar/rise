@@ -1,0 +1,23 @@
+/* Rise UI styles: brand tokens mapped to Tailwind theme names.
+   Apps import this after `@import "tailwindcss";`. */
+@import "./tokens.css";
+
+@theme {
+  --color-brand: var(--rise-color-brand-primary);
+  --color-on-brand: var(--rise-color-brand-on-primary);
+  --color-ink: var(--rise-color-brand-ink);
+  --color-surface: var(--rise-color-surface-background);
+  --color-card: var(--rise-color-surface-card);
+  --color-muted: var(--rise-color-surface-text-secondary);
+  --color-line: var(--rise-color-surface-border);
+  --color-success: var(--rise-color-semantic-success);
+  --color-danger: var(--rise-color-semantic-danger);
+  --font-sans: var(--rise-font-family);
+  --radius-md: var(--rise-radius-md);
+}
+
+html {
+  font-family: var(--rise-font-family);
+  color: var(--rise-color-surface-text-primary);
+  background: var(--rise-color-surface-background);
+}

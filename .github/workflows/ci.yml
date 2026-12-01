@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: core
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build, unit and architecture tests
+        working-directory: core
+        run: ./gradlew check --no-daemon
+
+  contract:
+    name: contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Lint the OpenAPI contract
+        run: npx --yes @redocly/cli@latest lint --extends=minimal contracts/openapi/rise-api.yaml
+      - name: Design tokens are up to date
+        run: |
+          node contracts/tokens/generate.mjs
+          git diff --exit-code -- apps/mobile/packages/rise_design apps/web/packages/ui
+      - name: Dart API client matches the contract
+        run: |
+          sh contracts/openapi/generate-dart-client.sh
+          git status --porcelain -- apps/mobile/packages/rise_api
+          test -z "$(git status --porcelain -- apps/mobile/packages/rise_api)"
+
+  secrets:
+    name: secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  mobile:
+    name: mobile
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.6"
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - name: Tests
+        run: |
+          for p in packages/rise_design apps/customer apps/courier apps/merchant; do
+            (cd "$p" && flutter test)
+          done
+
+  mobile-build:
+    name: mobile-build (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    needs: mobile
+    strategy:
+      matrix:
+        app: [customer, courier, merchant]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.6"
+          channel: stable
+          cache: true
+      - name: Build debug APK
+        working-directory: apps/mobile/apps/${{ matrix.app }}
+        run: |
+          flutter pub get
+          flutter build apk --debug --dart-define=API_BASE_URL=https://rise-api.91-108-113-173.sslip.io/api/v1
+
+  web:
+    name: web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: TypeScript API client matches the contract
+        run: |
+          pnpm generate:api
+          test -z "$(git status --porcelain -- packages/api/src/generated)"
+      - run: pnpm -r typecheck
+      - run: pnpm -r test
+      - run: pnpm -r build
+
+  image:
+    name: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [core, contract, secrets]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: core/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/rise-core:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/rise-core:main
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

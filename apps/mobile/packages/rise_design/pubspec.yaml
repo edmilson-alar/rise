@@ -1,0 +1,31 @@
+name: rise_design
+description: Rise design system for Flutter (tokens from contracts/tokens/brand.json, theme, shared widgets).
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  fonts:
+    - family: Selawik
+      fonts:
+        - asset: fonts/selawkl.ttf
+          weight: 300
+        - asset: fonts/selawk.ttf
+          weight: 400
+        - asset: fonts/selawksb.ttf
+          weight: 600
+        - asset: fonts/selawkb.ttf
+          weight: 700
