@@ -1,3 +1,4 @@
 @import "tailwindcss";
 @import "@rise/ui/styles.css";
 @source "../../../packages/ui/src";
+@source "../../../packages/auth/src";

@@ -1,0 +1,22 @@
+name: rise_core_ui
+description: The standard Rise screen states (loading, empty, error, offline, no permission, forced update).
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  rise_design:
+    path: ../rise_design
+  rise_l10n:
+    path: ../rise_l10n
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

@@ -75,7 +75,7 @@ jobs:
       - run: flutter analyze
       - name: Tests
         run: |
-          for p in packages/rise_design apps/customer apps/courier apps/merchant; do
+          for p in packages/rise_design packages/rise_l10n packages/rise_core_ui packages/rise_auth apps/customer apps/courier apps/merchant; do
             (cd "$p" && flutter test)
           done
 

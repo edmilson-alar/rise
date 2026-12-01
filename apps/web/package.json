@@ -6,9 +6,11 @@
     "generate:api": "pnpm --filter @rise/api generate",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "screenshots": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "typescript": "^7.0.2"
   }
 }

@@ -38,6 +38,10 @@ dart += `}\n\nabstract final class RiseSpace {\n`;
 for (const [name, v] of Object.entries(t.space)) dart += `  static const double ${name} = ${v};\n`;
 dart += `}\n\nabstract final class RiseRadius {\n`;
 for (const [name, v] of Object.entries(t.radius)) dart += `  static const double ${name} = ${v};\n`;
+dart += `}\n\n/// Control heights per audience (buttons, fields), in logical pixels.\nabstract final class RiseControl {\n`;
+for (const [name, v] of Object.entries(t.control)) dart += `  static const double ${name} = ${v};\n`;
+dart += `}\n\n/// Motion durations in milliseconds.\nabstract final class RiseMotion {\n`;
+for (const [name, v] of Object.entries(t.motion)) dart += `  static const int ${name} = ${v};\n`;
 dart += `}\n\nconst String riseFontFamily = '${t.font.family}';\n`;
 write("apps/mobile/packages/rise_design/lib/src/tokens.g.dart", dart);
 
@@ -53,6 +57,10 @@ for (const [group, values] of Object.entries(t.color)) {
 for (const [name, v] of Object.entries(t.font.size)) css += `  --rise-font-size-${kebab(name)}: ${v}px;\n`;
 for (const [name, v] of Object.entries(t.space)) css += `  --rise-space-${kebab(name)}: ${v}px;\n`;
 for (const [name, v] of Object.entries(t.radius)) css += `  --rise-radius-${kebab(name)}: ${v}px;\n`;
+for (const [name, v] of Object.entries(t.control)) css += `  --rise-control-${kebab(name)}: ${v}px;
+`;
+for (const [name, v] of Object.entries(t.motion)) css += `  --rise-motion-${kebab(name)}: ${v}ms;
+`;
 css += `  --rise-font-family: "${t.font.family}", "Segoe UI", system-ui, sans-serif;\n}\n`;
 write("apps/web/packages/ui/src/tokens.css", css);
 

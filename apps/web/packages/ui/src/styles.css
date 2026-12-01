@@ -1,23 +1,68 @@
 /* Rise UI styles: brand tokens mapped to Tailwind theme names.
-   Apps import this after `@import "tailwindcss";`. */
+   Apps import this after `@import "tailwindcss";`. Rules: docs/design/visual-language.md */
 @import "./tokens.css";
 
 @theme {
   --color-brand: var(--rise-color-brand-primary);
+  --color-brand-pressed: var(--rise-color-brand-primary-pressed);
   --color-on-brand: var(--rise-color-brand-on-primary);
   --color-ink: var(--rise-color-brand-ink);
+  --color-pattern: var(--rise-color-brand-pattern);
+  --color-page: var(--rise-color-surface-background);
   --color-surface: var(--rise-color-surface-background);
+  --color-sunken: var(--rise-color-surface-sunken);
   --color-card: var(--rise-color-surface-card);
   --color-muted: var(--rise-color-surface-text-secondary);
+  --color-faint: var(--rise-color-neutral-400);
   --color-line: var(--rise-color-surface-border);
+  --color-line-soft: var(--rise-color-neutral-100);
   --color-success: var(--rise-color-semantic-success);
+  --color-success-soft: var(--rise-color-semantic-success-soft);
+  --color-warning: var(--rise-color-semantic-warning);
+  --color-warning-soft: var(--rise-color-semantic-warning-soft);
   --color-danger: var(--rise-color-semantic-danger);
+  --color-danger-soft: var(--rise-color-semantic-danger-soft);
+  --color-info: var(--rise-color-semantic-info);
+  --color-info-soft: var(--rise-color-semantic-info-soft);
   --font-sans: var(--rise-font-family);
+  --radius-sm: var(--rise-radius-sm);
   --radius-md: var(--rise-radius-md);
+  --radius-lg: var(--rise-radius-lg);
+  --text-caption: var(--rise-font-size-caption);
+  --text-label: var(--rise-font-size-label);
+  --text-body: var(--rise-font-size-body);
+  --text-headline: var(--rise-font-size-headline);
+  --text-title: var(--rise-font-size-title);
+  --text-display: var(--rise-font-size-display);
+  --spacing-control: var(--rise-control-web);
+  --spacing-control-compact: var(--rise-control-web-compact);
 }
 
 html {
   font-family: var(--rise-font-family);
   color: var(--rise-color-surface-text-primary);
   background: var(--rise-color-surface-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere (ink, 2 px): yellow is never a line.
+   In the base layer, so components (fields draw their own focus border) can override it. */
+@layer base {
+  :where(a, button, input, textarea, select, [role="menuitem"], [role="option"], [role="combobox"], [tabindex]):focus-visible {
+    outline: 2px solid var(--rise-color-brand-ink);
+    outline-offset: 2px;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

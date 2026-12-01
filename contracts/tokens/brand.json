@@ -3,6 +3,7 @@
   "color": {
     "brand": {
       "primary": "#EFAC1D",
+      "primaryPressed": "#D9970F",
       "onPrimary": "#212121",
       "ink": "#212121",
       "pattern": "#534832"
@@ -19,12 +20,17 @@
     },
     "semantic": {
       "success": "#2E7D32",
+      "successSoft": "#EDF5EE",
       "warning": "#B26A00",
+      "warningSoft": "#FBF3E6",
       "danger": "#C62828",
-      "info": "#1565C0"
+      "dangerSoft": "#FBECEC",
+      "info": "#1565C0",
+      "infoSoft": "#EAF1FA"
     },
     "surface": {
-      "background": "#F6F6F4",
+      "background": "#FFFFFF",
+      "sunken": "#F6F6F4",
       "card": "#FFFFFF",
       "textPrimary": "#212121",
       "textSecondary": "#55554F",
@@ -41,12 +47,15 @@
       "700": "selawkb"
     },
     "size": {
-      "display": 32,
-      "title": 22,
-      "headline": 18,
-      "body": 16,
+      "caption": 12,
       "label": 14,
-      "caption": 12
+      "body": 16,
+      "headline": 18,
+      "bodyLarge": 20,
+      "title": 22,
+      "titleLarge": 28,
+      "display": 32,
+      "hero": 40
     }
   },
   "space": {
@@ -63,5 +72,16 @@
     "md": 12,
     "lg": 20,
     "full": 999
+  },
+  "control": {
+    "webCompact": 32,
+    "web": 40,
+    "phone": 56,
+    "counter": 64,
+    "courier": 72
+  },
+  "motion": {
+    "fast": 120,
+    "base": 200
   }
 }
