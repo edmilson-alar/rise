@@ -36,6 +36,7 @@ services:
       JAVA_OPTS: -Xms256m -Xmx512m -XX:+ExitOnOutOfMemoryError
       RISE_ENVIRONMENT: ${RISE_ENVIRONMENT:-staging}
       SENTRY_DSN: ${SENTRY_DSN:-}
+      RISE_CORS_ORIGINS: https://rise-merchant.${RISE_DOMAIN},https://rise-admin.${RISE_DOMAIN}
     volumes:
       - bank-files:/data/bank
     depends_on:
