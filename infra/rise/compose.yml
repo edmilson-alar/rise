@@ -37,6 +37,15 @@ services:
       RISE_ENVIRONMENT: ${RISE_ENVIRONMENT:-staging}
       SENTRY_DSN: ${SENTRY_DSN:-}
       RISE_CORS_ORIGINS: https://rise-merchant.${RISE_DOMAIN},https://rise-admin.${RISE_DOMAIN}
+      RISE_ADMIN_URL: https://rise-admin.${RISE_DOMAIN}
+      # Access-token signing key (Ed25519); see .env.example for how to generate it
+      RISE_JWT_PRIVATE_KEY: ${RISE_JWT_PRIVATE_KEY:?RISE_JWT_PRIVATE_KEY missing in .env}
+      RISE_JWT_PREVIOUS_PUBLIC_KEYS: ${RISE_JWT_PREVIOUS_PUBLIC_KEYS:-}
+      # First platform admin, created at start-up only while none exists
+      RISE_BOOTSTRAP_ADMIN_EMAIL: ${RISE_BOOTSTRAP_ADMIN_EMAIL:-}
+      RISE_BOOTSTRAP_ADMIN_PASSWORD: ${RISE_BOOTSTRAP_ADMIN_PASSWORD:-}
+      # Staging test merchant users (never true in production)
+      RISE_SEED_STAGING: ${RISE_SEED_STAGING:-false}
     volumes:
       - bank-files:/data/bank
     depends_on:
