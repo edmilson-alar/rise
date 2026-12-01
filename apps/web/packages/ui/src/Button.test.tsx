@@ -15,4 +15,17 @@ describe("Button", () => {
     render(<Button>Aceitar</Button>);
     expect(screen.getByRole("button").className).toContain("bg-brand");
   });
+
+  it("shows progress and ignores clicks while loading", () => {
+    const onClick = vi.fn();
+    render(
+      <Button loading loadingText="A enviar…" onClick={onClick}>
+        Enviar
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "A enviar…" });
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
 });
