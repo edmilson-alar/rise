@@ -16,6 +16,12 @@
 
 rise-api.{$RISE_DOMAIN} {
 	import common
+	# API answers depend on the caller and its origin: browsers must never reuse them.
+	# Without this, a response cached before a CORS change is replayed and blocked.
+	header {
+		Cache-Control "no-store"
+		Vary Origin
+	}
 	@health path /actuator/health /actuator/health/*
 	handle @health {
 		reverse_proxy core:8080
