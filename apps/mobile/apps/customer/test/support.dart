@@ -82,8 +82,9 @@ Future<void> tapText(WidgetTester tester, String text) async {
 /// reviewed; Linux CI renders text slightly differently, so there the comparison only runs
 /// when RISE_GOLDENS=1. The rest of each test (behaviour and states) always runs.
 Future<void> golden(WidgetTester tester, String name) async {
-  if (!Platform.isWindows && Platform.environment['RISE_GOLDENS'] != '1')
+  if (!Platform.isWindows && Platform.environment['RISE_GOLDENS'] != '1') {
     return;
+  }
   await expectLater(
     find.byKey(screenKey),
     matchesGoldenFile('goldens/$name.png'),
