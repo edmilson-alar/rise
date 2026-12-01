@@ -1,16 +1,21 @@
-# Build stage: compiles the Spring Boot jar with Gradle (no local JDK needed)
-FROM gradle:8.14-jdk21 AS build
+# Build context: repository root (the build needs contracts/ as well as core/)
+#   docker build -f core/Dockerfile -t rise-core .
+
+# Build stage: compiles and tests with Gradle (no local JDK needed)
+FROM gradle:9.9.3-jdk21 AS build
 WORKDIR /src
-COPY settings.gradle.kts build.gradle.kts ./
+COPY contracts ./contracts
+COPY core/settings.gradle.kts core/build.gradle.kts ./core/
+WORKDIR /src/core
 RUN gradle --no-daemon -q dependencies > /dev/null || true
-COPY src ./src
-RUN gradle --no-daemon -q bootJar -x test
+COPY core/src ./src
+RUN gradle --no-daemon -q bootJar
 
 # Runtime stage: small JRE image, non-root user
 FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S rise && adduser -S rise -G rise
 WORKDIR /app
-COPY --from=build /src/build/libs/rise-core.jar app.jar
+COPY --from=build /src/core/build/libs/rise-core.jar app.jar
 USER rise
 EXPOSE 8080
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError"

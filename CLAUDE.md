@@ -23,9 +23,16 @@ When the code and a document disagree, stop and ask the product owner; never gue
 
 | Part | Build and test |
 | --- | --- |
-| core | `cd core && gradle check` (or `docker build core`) |
+| core | `cd core && ./gradlew check` (JDK 21 is downloaded automatically) |
+| mobile | `cd apps/mobile && flutter pub get && flutter analyze`, then `flutter test` per app/package |
+| web | `cd apps/web && pnpm install && pnpm -r typecheck && pnpm -r test && pnpm -r build` |
+| API clients | `sh contracts/openapi/generate-dart-client.sh` (needs Docker) and `cd apps/web && pnpm generate:api` |
+| design tokens | `node contracts/tokens/generate.mjs` |
+| deploy to staging | `bash infra/scripts/deploy-staging.sh [git-ref]` |
 | staging stack | see `infra/rise/README.md` |
 | edge proxy | see `infra/edge/README.md` |
+
+CI (`.github/workflows/ci.yml`) runs all of the above on every pull request and checks that generated clients and tokens match their sources. Pull requests merge automatically when CI is green.
 
 ## Pull requests
 

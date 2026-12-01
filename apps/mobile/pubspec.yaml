@@ -1,0 +1,16 @@
+name: rise_mobile_workspace
+description: Flutter workspace for Rise, Rise Courier and Rise Merchant.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+workspace:
+  - apps/customer
+  - apps/courier
+  - apps/merchant
+  - packages/rise_api
+  - packages/rise_design
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

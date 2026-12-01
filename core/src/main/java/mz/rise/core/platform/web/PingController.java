@@ -1,17 +1,15 @@
 package mz.rise.core.platform.web;
 
-import java.util.Map;
+import mz.rise.contract.api.PlatformApi;
+import mz.rise.contract.model.Ping;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Implements {@code GET /api/v1/public/ping} from contracts/openapi/rise-api.yaml.
- * Replaced by the generated interface once the OpenAPI generator is wired in (Sprint 1).
- */
+/** Implements {@code GET /api/v1/public/ping}, generated from contracts/openapi/rise-api.yaml. */
 @RestController
-public class PingController {
+public class PingController implements PlatformApi {
 
     private final String version;
 
@@ -19,8 +17,8 @@ public class PingController {
         this.version = version;
     }
 
-    @GetMapping("/api/v1/public/ping")
-    public Map<String, String> ping() {
-        return Map.of("status", "ok", "service", "rise-core", "version", version);
+    @Override
+    public ResponseEntity<Ping> ping() {
+        return ResponseEntity.ok(new Ping("ok", "rise-core", version));
     }
 }

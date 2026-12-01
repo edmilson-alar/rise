@@ -1,0 +1,24 @@
+name: Staging uptime
+
+# Checks the staging endpoints every 15 minutes. A failed run makes GitHub email the repository owner.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: API health
+        run: curl -fsS --max-time 15 --retry 2 https://rise-api.91-108-113-173.sslip.io/actuator/health | grep -q '"UP"'
+      - name: API ping
+        run: curl -fsS --max-time 15 --retry 2 https://rise-api.91-108-113-173.sslip.io/api/v1/public/ping
+      - name: Web apps
+        run: |
+          for h in rise-merchant rise-admin rise; do
+            curl -fsS -o /dev/null --max-time 15 --retry 2 "https://$h.91-108-113-173.sslip.io/"
+          done

@@ -1,0 +1,24 @@
+name: courier
+description: Rise Courier, the Rise app for the courier role.
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  rise_api:
+    path: ../../packages/rise_api
+  rise_design:
+    path: ../../packages/rise_design
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

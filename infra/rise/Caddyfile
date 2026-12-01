@@ -28,20 +28,29 @@ rise-api.{$RISE_DOMAIN} {
 	}
 }
 
+# Single-page web apps, built by infra/scripts/deploy-staging.sh into /opt/rise-web
+(spa) {
+	try_files {path} /index.html
+	file_server
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	header /index.html Cache-Control "no-cache"
+}
+
 rise-merchant.{$RISE_DOMAIN} {
 	import common
-	root * /srv/merchant
-	file_server
+	root * /srv/apps/merchant
+	import spa
 }
 
 rise-admin.{$RISE_DOMAIN} {
 	import common
-	root * /srv/admin
-	file_server
+	root * /srv/apps/admin
+	import spa
 }
 
 rise.{$RISE_DOMAIN} {
 	import common
-	root * /srv/public
+	root * /srv/site/public
 	file_server
 }

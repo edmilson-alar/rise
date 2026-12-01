@@ -4,3 +4,7 @@
 
 # Bank payment file fixtures must keep their exact bytes (CRLF line endings)
 core/src/test/resources/bankfiles/** -text
+gradlew text eol=lf
+*.jar binary
+*.ttf binary
+*.png binary

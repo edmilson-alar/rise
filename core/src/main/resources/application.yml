@@ -28,5 +28,15 @@ management:
       probes:
         enabled: true
 
+# Error tracking: stays off until SENTRY_DSN is set (owner action #4)
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${RISE_ENVIRONMENT:local}
+  send-default-pii: false
+
+openapi:
+  riseAPI:
+    base-path: /api/v1
+
 rise:
   version: 0.1.0
