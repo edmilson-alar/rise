@@ -4,7 +4,55 @@
  * Rise API
  * Rise Core REST API. This file is the source of truth: server interfaces and app clients are generated from it. See CLAUDE.md for the conventions.
  *
- * OpenAPI spec version: 0.1.0
+ * Errors use RFC 7807 (application/problem+json) with a stable `code`. Apps show `detail` (already in the caller's language, from Accept-Language pt or en) and react to `code`.
+ *
+ * Every request from an app sends `X-App: <app>/<version>` (for example `customer/0.2.0`). When the version is older than the minimum supported one, the core answers 426 with code APP_UPDATE_REQUIRED.
+ *
+ * OpenAPI spec version: 0.2.0
  */
 
+export * from './appConfig';
+export * from './appKind';
+export * from './auditEntry';
+export * from './auditEntryAfter';
+export * from './auditEntryBefore';
+export * from './auditEntryPage';
+export * from './codeChannel';
+export * from './codeRequest';
+export * from './codeSent';
+export * from './codeVerify';
+export * from './device';
+export * from './devicePlatform';
+export * from './fieldError';
+export * from './getAppConfigParams';
+export * from './guestSession';
+export * from './guestStart';
+export * from './language';
+export * from './listAuditEntriesParams';
+export * from './listStaffParams';
+export * from './me';
+export * from './meUpdate';
+export * from './pageParameter';
 export * from './ping';
+export * from './problem';
+export * from './problemResponse';
+export * from './refreshRequest';
+export * from './role';
+export * from './roleGrant';
+export * from './session';
+export * from './setting';
+export * from './settingChange';
+export * from './settingHistoryEntry';
+export * from './settingType';
+export * from './sizeParameter';
+export * from './staffChallenge';
+export * from './staffInvite';
+export * from './staffLogin';
+export * from './staffPasswordReset';
+export * from './staffRole';
+export * from './staffSetPassword';
+export * from './staffUpdate';
+export * from './staffUser';
+export * from './staffUserPage';
+export * from './staffUserStatus';
+export * from './staffVerify';

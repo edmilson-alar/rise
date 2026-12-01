@@ -4,7 +4,11 @@
  * Rise API
  * Rise Core REST API. This file is the source of truth: server interfaces and app clients are generated from it. See CLAUDE.md for the conventions.
  *
- * OpenAPI spec version: 0.1.0
+ * Errors use RFC 7807 (application/problem+json) with a stable `code`. Apps show `detail` (already in the caller's language, from Accept-Language pt or en) and react to `code`.
+ *
+ * Every request from an app sends `X-App: <app>/<version>` (for example `customer/0.2.0`). When the version is older than the minimum supported one, the core answers 426 with code APP_UPDATE_REQUIRED.
+ *
+ * OpenAPI spec version: 0.2.0
  */
 import {
   useQuery
@@ -22,6 +26,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AppConfig,
+  GetAppConfigParams,
   Ping
 } from '../model';
 
@@ -152,6 +158,125 @@ export function usePing<TData = Awaited<ReturnType<typeof ping>>, TError = unkno
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getPingQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export type getAppConfigResponse200 = {
+  data: AppConfig
+  status: 200
+}
+
+export type getAppConfigResponseSuccess = (getAppConfigResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getAppConfigResponse = (getAppConfigResponseSuccess)
+
+export const getGetAppConfigUrl = (params: GetAppConfigParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/public/app-config?${stringifiedParams}` : `/public/app-config`
+}
+
+/**
+ * @summary Minimum and latest version of an app (forced-update screen)
+ */
+export const getAppConfig = async (params: GetAppConfigParams, options?: Parameters<typeof riseFetch>[1]): Promise<getAppConfigResponse> => {
+
+  return riseFetch<getAppConfigResponse>(getGetAppConfigUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAppConfigQueryKey = (params?: GetAppConfigParams,) => {
+    return [
+    `/public/app-config`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAppConfigQueryOptions = <TData = Awaited<ReturnType<typeof getAppConfig>>, TError = unknown>(params: GetAppConfigParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfig>>, TError, TData>>, request?: SecondParameter<typeof riseFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAppConfigQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAppConfig>>> = ({ signal }) => getAppConfig(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAppConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAppConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getAppConfig>>>
+export type GetAppConfigQueryError = unknown
+
+
+/** @summary Minimum and latest version of an app (forced-update screen) */
+export function useGetAppConfig<TData = Awaited<ReturnType<typeof getAppConfig>>, TError = unknown>(
+ params: GetAppConfigParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfig>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAppConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getAppConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof riseFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Minimum and latest version of an app (forced-update screen) */
+export function useGetAppConfig<TData = Awaited<ReturnType<typeof getAppConfig>>, TError = unknown>(
+ params: GetAppConfigParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfig>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAppConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getAppConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof riseFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Minimum and latest version of an app (forced-update screen) */
+export function useGetAppConfig<TData = Awaited<ReturnType<typeof getAppConfig>>, TError = unknown>(
+ params: GetAppConfigParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfig>>, TError, TData>>, request?: SecondParameter<typeof riseFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Minimum and latest version of an app (forced-update screen) */
+export function useGetAppConfig<TData = Awaited<ReturnType<typeof getAppConfig>>, TError = unknown>(
+ params: GetAppConfigParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAppConfig>>, TError, TData>>, request?: SecondParameter<typeof riseFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAppConfigQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

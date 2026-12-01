@@ -1,19 +1,45 @@
 openapi: 3.0.3
 info:
   title: Rise API
-  version: 0.1.0
+  version: 0.2.0
   description: >
     Rise Core REST API. This file is the source of truth: server interfaces and
     app clients are generated from it. See CLAUDE.md for the conventions.
+
+
+    Errors use RFC 7807 (application/problem+json) with a stable `code`. Apps show
+    `detail` (already in the caller's language, from Accept-Language pt or en) and
+    react to `code`.
+
+
+    Every request from an app sends `X-App: <app>/<version>` (for example
+    `customer/0.2.0`). When the version is older than the minimum supported one,
+    the core answers 426 with code APP_UPDATE_REQUIRED.
 servers:
   - url: https://rise-api.91-108-113-173.sslip.io/api/v1
     description: Staging
+security:
+  - bearer: []
+tags:
+  - name: platform
+  - name: auth
+    description: Sign-in for all apps (CUS-1, COU-2, ADM-1; Design section 8)
+  - name: me
+    description: The signed-in user, their roles and permissions (Design section 5)
+  - name: adminStaff
+    description: Rise staff users and roles (ADM-2, screen A-23)
+  - name: adminSettings
+    description: Configurable settings with history (ADM-3, Rules and calculations section 10)
+  - name: adminAudit
+    description: Audit log, read-only (ADM-3, screen A-24)
+
 paths:
   /public/ping:
     get:
       operationId: ping
       summary: Check that the API is reachable
       tags: [platform]
+      security: []
       responses:
         "200":
           description: The API is up
@@ -21,7 +47,547 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Ping"
+
+  /public/app-config:
+    get:
+      operationId: getAppConfig
+      summary: Minimum and latest version of an app (forced-update screen)
+      tags: [platform]
+      security: []
+      parameters:
+        - name: app
+          in: query
+          required: true
+          schema:
+            $ref: "#/components/schemas/AppKind"
+      responses:
+        "200":
+          description: Version rules for the app
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppConfig"
+
+  # ---------------------------------------------------------------- auth
+  /auth/code/request:
+    post:
+      operationId: requestCode
+      summary: Send a one-time sign-in code to a phone or email (BR-1, BR-2)
+      description: >
+        Phone targets get the code by WhatsApp, falling back to SMS without user
+        action. `channel: sms` forces SMS ("use SMS instead"). Email targets get it
+        by email. Limits: 3 requests per 15 minutes, 30 seconds between requests.
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeRequest"
+      responses:
+        "202":
+          description: Code sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeSent"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "429":
+          $ref: "#/components/responses/Problem"
+
+  /auth/code/verify:
+    post:
+      operationId: verifyCode
+      summary: Check a one-time code and sign in, creating the account when new (CUS-1)
+      description: >
+        Codes: 4 digits, valid 5 minutes; 3 wrong attempts lock verification for
+        5 minutes. A new phone or email creates a user (customer and courier apps
+        only; `profileComplete` is false until the first name is set with PATCH /me).
+        The merchant app only admits users with a merchant role (AUTH_NO_ACCESS
+        otherwise). With `guestToken`, the guest's carts and addresses move to the
+        account (CUS-2, BR-3).
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeVerify"
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "423":
+          $ref: "#/components/responses/Problem"
+
+  /auth/guest:
+    post:
+      operationId: startGuestSession
+      summary: Start a guest session for browsing and building a cart (CUS-2)
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuestStart"
+      responses:
+        "200":
+          description: Guest session started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestSession"
+
+  /auth/staff/login:
+    post:
+      operationId: staffLogin
+      summary: First step of staff sign-in, email and password (ADM-1)
+      description: >
+        On success an emailed code is sent and a challenge is returned; the second
+        step is POST /auth/staff/verify. 5 wrong passwords lock the account for
+        15 minutes.
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffLogin"
+      responses:
+        "200":
+          description: Password accepted, code sent by email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffChallenge"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "423":
+          $ref: "#/components/responses/Problem"
+
+  /auth/staff/verify:
+    post:
+      operationId: staffVerify
+      summary: Second step of staff sign-in, the emailed code (ADM-1)
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffVerify"
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "423":
+          $ref: "#/components/responses/Problem"
+
+  /auth/staff/password-reset:
+    post:
+      operationId: staffPasswordReset
+      summary: Email a link to set a new password (A-01 reset password)
+      description: Always answers 202, so it never reveals whether the email exists.
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffPasswordReset"
+      responses:
+        "202":
+          description: If the email belongs to active staff, a link was sent
+
+  /auth/staff/password:
+    post:
+      operationId: staffSetPassword
+      summary: Set a password from an invitation or reset link
+      description: Passwords need at least 12 characters. Setting one ends all the user's sessions.
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffSetPassword"
+      responses:
+        "204":
+          description: Password set; the user can now sign in
+        "400":
+          $ref: "#/components/responses/Problem"
+
+  /auth/refresh:
+    post:
+      operationId: refreshSession
+      summary: Exchange a refresh token for a new token pair (rotation)
+      description: >
+        Refresh tokens are single-use. Reusing one revokes the whole session
+        (AUTH_REFRESH_REUSED). Blocked or deactivated users are refused.
+      tags: [auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: New tokens
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Sign out this device (ends the session of the access token)
+      tags: [auth]
+      responses:
+        "204":
+          description: Signed out
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  # ---------------------------------------------------------------- me
+  /me:
+    get:
+      operationId: getMe
+      summary: The signed-in user with roles, scopes and permissions
+      tags: [me]
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "401":
+          $ref: "#/components/responses/Problem"
+    patch:
+      operationId: updateMe
+      summary: Change own name or language (also completes a new account)
+      tags: [me]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MeUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+
+  # ---------------------------------------------------------------- admin: staff
+  /admin/staff:
+    get:
+      operationId: listStaff
+      summary: Staff users (platform admin)
+      tags: [adminStaff]
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - name: q
+          in: query
+          description: Search name or email
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A page of staff users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffUserPage"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: inviteStaff
+      summary: Invite a staff user; they get an email to set a password
+      tags: [adminStaff]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffInvite"
+      responses:
+        "201":
+          description: Invited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffUser"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /admin/staff/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getStaff
+      summary: One staff user
+      tags: [adminStaff]
+      responses:
+        "200":
+          description: Staff user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffUser"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+    patch:
+      operationId: updateStaff
+      summary: Change a staff user's role or deactivate/reactivate them
+      description: >
+        Nobody can change their own role or deactivate themselves. Deactivation
+        ends all the user's sessions (access lost within 1 minute). Audited.
+      tags: [adminStaff]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffUser"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  # ---------------------------------------------------------------- admin: settings
+  /admin/settings:
+    get:
+      operationId: listSettings
+      summary: All configurable settings with current values (screen A-21)
+      tags: [adminSettings]
+      responses:
+        "200":
+          description: Settings grouped by area
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Setting"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+
+  /admin/settings/{key}:
+    parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+          example: auth.code.length
+    patch:
+      operationId: changeSetting
+      summary: Change one setting, with a reason (platform admin; audited)
+      tags: [adminSettings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingChange"
+      responses:
+        "200":
+          description: Changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Setting"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Problem"
+
+  /admin/settings/{key}/history:
+    parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getSettingHistory
+      summary: Past values of one setting
+      tags: [adminSettings]
+      responses:
+        "200":
+          description: Newest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SettingHistoryEntry"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+
+  # ---------------------------------------------------------------- admin: audit
+  /admin/audit:
+    get:
+      operationId: listAuditEntries
+      summary: Search the audit log (finance officer, platform admin); entries are never edited
+      tags: [adminAudit]
+      parameters:
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/Size"
+        - name: actorId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: recordType
+          in: query
+          schema:
+            type: string
+            example: setting
+        - name: recordId
+          in: query
+          schema:
+            type: string
+        - name: action
+          in: query
+          schema:
+            type: string
+            example: setting.changed
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        "200":
+          description: A page of entries, newest first
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditEntryPage"
+        "401":
+          $ref: "#/components/responses/Problem"
+        "403":
+          $ref: "#/components/responses/Problem"
+
 components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Page:
+      name: page
+      in: query
+      description: Zero-based page number
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+
+  responses:
+    Problem:
+      description: Error (RFC 7807) with a stable code
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+
   schemas:
     Ping:
       type: object
@@ -36,3 +602,550 @@ components:
         version:
           type: string
           example: 0.1.0
+
+    Problem:
+      type: object
+      description: >
+        RFC 7807 problem. Codes used in this version: VALIDATION_FAILED,
+        AUTH_INVALID_PHONE, AUTH_INVALID_EMAIL, AUTH_TOO_MANY_REQUESTS,
+        AUTH_RESEND_TOO_SOON, AUTH_CODE_INVALID, AUTH_CODE_EXPIRED, AUTH_CODE_LOCKED,
+        AUTH_USER_BLOCKED, AUTH_NO_ACCESS, AUTH_BAD_CREDENTIALS, AUTH_ACCOUNT_LOCKED,
+        AUTH_CHALLENGE_INVALID, AUTH_PASSWORD_WEAK, AUTH_LINK_INVALID,
+        AUTH_REFRESH_INVALID, AUTH_REFRESH_REUSED, AUTH_REQUIRED, FORBIDDEN, NOT_FOUND,
+        CONFLICT_VERSION, STAFF_EMAIL_TAKEN, STAFF_SELF_CHANGE, SETTING_OUT_OF_RANGE,
+        APP_UPDATE_REQUIRED.
+      required: [type, title, status, code]
+      properties:
+        type:
+          type: string
+          example: https://rise.co.mz/problems/auth-code-locked
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+          description: Message for the user, in their language
+          example: Demasiadas tentativas. Tente de novo em 4 minutos.
+        code:
+          type: string
+          example: AUTH_CODE_LOCKED
+        retryAfterSeconds:
+          type: integer
+          format: int32
+          description: When waiting fixes the problem, how long to wait
+        attemptsLeft:
+          type: integer
+          format: int32
+          description: For AUTH_CODE_INVALID, attempts before the lock
+        fields:
+          type: array
+          description: For VALIDATION_FAILED, the invalid fields
+          items:
+            $ref: "#/components/schemas/FieldError"
+
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    AppKind:
+      type: string
+      enum: [customer, courier, merchant, merchant-portal, admin]
+
+    AppConfig:
+      type: object
+      required: [app, minimumVersion, latestVersion]
+      properties:
+        app:
+          $ref: "#/components/schemas/AppKind"
+        minimumVersion:
+          type: string
+          example: 0.1.0
+        latestVersion:
+          type: string
+          example: 0.2.0
+
+    CodeChannel:
+      type: string
+      enum: [whatsapp, sms, email]
+
+    Language:
+      type: string
+      enum: [pt, en]
+
+    Device:
+      type: object
+      description: The installation signing in. Sessions are bound to it.
+      required: [installationId, platform, appVersion]
+      properties:
+        installationId:
+          type: string
+          description: Random id created by the app on first launch
+          maxLength: 64
+        platform:
+          type: string
+          enum: [android, ios, web]
+        appVersion:
+          type: string
+          example: 0.2.0
+
+    CodeRequest:
+      type: object
+      required: [target, app]
+      properties:
+        target:
+          type: string
+          description: Mozambican mobile number (84–87, 9 digits, with or without +258) or an email address
+          example: "+258841234567"
+        channel:
+          $ref: "#/components/schemas/CodeChannel"
+        app:
+          $ref: "#/components/schemas/AppKind"
+
+    CodeSent:
+      type: object
+      required: [target, channel, codeLength, expiresInSeconds, resendAfterSeconds]
+      properties:
+        target:
+          type: string
+          description: The normalised target (phone as +258…, email lower-case)
+          example: "+258841234567"
+        channel:
+          $ref: "#/components/schemas/CodeChannel"
+        codeLength:
+          type: integer
+          format: int32
+          example: 4
+        expiresInSeconds:
+          type: integer
+          format: int32
+          example: 300
+        resendAfterSeconds:
+          type: integer
+          format: int32
+          example: 30
+
+    CodeVerify:
+      type: object
+      required: [target, code, app, device]
+      properties:
+        target:
+          type: string
+        code:
+          type: string
+          example: "4821"
+        app:
+          $ref: "#/components/schemas/AppKind"
+        device:
+          $ref: "#/components/schemas/Device"
+        guestToken:
+          type: string
+          description: The guest session to merge into the account (CUS-2)
+
+    GuestStart:
+      type: object
+      required: [device]
+      properties:
+        device:
+          $ref: "#/components/schemas/Device"
+
+    GuestSession:
+      type: object
+      required: [guestToken, guestId]
+      properties:
+        guestToken:
+          type: string
+          description: Sent as `X-Guest-Token` on guest cart and address calls
+        guestId:
+          type: string
+          format: uuid
+
+    StaffLogin:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+
+    StaffChallenge:
+      type: object
+      required: [challengeId, sentTo, codeLength, expiresInSeconds]
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        sentTo:
+          type: string
+          description: Masked email the code went to
+          example: a***@rise.co.mz
+        codeLength:
+          type: integer
+          format: int32
+          example: 6
+        expiresInSeconds:
+          type: integer
+          format: int32
+          example: 300
+
+    StaffVerify:
+      type: object
+      required: [challengeId, code, device]
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        code:
+          type: string
+        device:
+          $ref: "#/components/schemas/Device"
+
+    StaffPasswordReset:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+
+    StaffSetPassword:
+      type: object
+      required: [token, password]
+      properties:
+        token:
+          type: string
+          description: From the invitation or reset link
+        password:
+          type: string
+          format: password
+          minLength: 12
+
+    RefreshRequest:
+      type: object
+      required: [refreshToken]
+      properties:
+        refreshToken:
+          type: string
+
+    Session:
+      type: object
+      description: >
+        Tokens for the signed-in user. Access tokens last 15 minutes. Refresh
+        tokens last 30 days (12 hours for staff) and are replaced on every refresh.
+      required: [accessToken, accessExpiresAt, refreshToken, refreshExpiresAt, user]
+      properties:
+        accessToken:
+          type: string
+        accessExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+        refreshExpiresAt:
+          type: string
+          format: date-time
+        isNewUser:
+          type: boolean
+          description: True when this sign-in created the account
+        user:
+          $ref: "#/components/schemas/Me"
+
+    Role:
+      type: string
+      description: >
+        Roles from the Permissions tab: customer, courier, store-staff,
+        store-manager, merchant-owner, operations-agent, finance-officer,
+        platform-admin.
+      enum:
+        - customer
+        - courier
+        - store-staff
+        - store-manager
+        - merchant-owner
+        - operations-agent
+        - finance-officer
+        - platform-admin
+
+    RoleGrant:
+      type: object
+      required: [role]
+      properties:
+        role:
+          $ref: "#/components/schemas/Role"
+        merchantId:
+          type: string
+          format: uuid
+          description: For merchant roles
+        storeIds:
+          type: array
+          description: For store managers and staff, the stores they handle
+          items:
+            type: string
+            format: uuid
+
+    Me:
+      type: object
+      required: [id, firstName, language, profileComplete, roles, permissions]
+      properties:
+        id:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+          description: Empty until a new user sets it
+        lastName:
+          type: string
+        phone:
+          type: string
+          example: "+258841234567"
+        email:
+          type: string
+        language:
+          $ref: "#/components/schemas/Language"
+        profileComplete:
+          type: boolean
+          description: False until the first name is set (CUS-1 criterion 6)
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleGrant"
+        permissions:
+          type: array
+          description: >
+            Permission codes the user holds (for example STAFF_MANAGE,
+            SETTINGS_CHANGE, AUDIT_VIEW). Apps build navigation from them; the
+            core still checks every call.
+          items:
+            type: string
+
+    MeUpdate:
+      type: object
+      properties:
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        lastName:
+          type: string
+          maxLength: 60
+        language:
+          $ref: "#/components/schemas/Language"
+
+    StaffRole:
+      type: string
+      enum: [operations-agent, finance-officer, platform-admin]
+
+    StaffUser:
+      type: object
+      required: [id, email, firstName, role, status, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        role:
+          $ref: "#/components/schemas/StaffRole"
+        status:
+          type: string
+          enum: [invited, active, locked, deactivated]
+        lastSignInAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int64
+
+    StaffUserPage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/StaffUser"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+
+    StaffInvite:
+      type: object
+      required: [email, firstName, role]
+      properties:
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        lastName:
+          type: string
+          maxLength: 60
+        role:
+          $ref: "#/components/schemas/StaffRole"
+
+    StaffUpdate:
+      type: object
+      required: [version, reason]
+      properties:
+        role:
+          $ref: "#/components/schemas/StaffRole"
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+          description: The version read; an outdated one is refused (CONFLICT_VERSION)
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+
+    Setting:
+      type: object
+      required: [key, group, label, type, value, defaultValue, version]
+      properties:
+        key:
+          type: string
+          example: auth.code.length
+        group:
+          type: string
+          example: Sign-in
+        label:
+          type: string
+          example: One-time code length
+        type:
+          type: string
+          enum: [integer, duration, money, percent, enum, boolean]
+        unit:
+          type: string
+          description: seconds, minutes, centavos, percent
+        value:
+          type: string
+          description: Current value as text (money in centavos, durations in the unit)
+        defaultValue:
+          type: string
+        min:
+          type: string
+        max:
+          type: string
+        options:
+          type: array
+          description: Allowed values for enum settings
+          items:
+            type: string
+        changedAt:
+          type: string
+          format: date-time
+        changedBy:
+          type: string
+          description: Name of who changed it last
+        version:
+          type: integer
+          format: int64
+
+    SettingChange:
+      type: object
+      required: [value, reason, version]
+      properties:
+        value:
+          type: string
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+        version:
+          type: integer
+          format: int64
+
+    SettingHistoryEntry:
+      type: object
+      required: [value, changedAt]
+      properties:
+        value:
+          type: string
+        previousValue:
+          type: string
+        reason:
+          type: string
+        changedAt:
+          type: string
+          format: date-time
+        changedBy:
+          type: string
+
+    AuditEntry:
+      type: object
+      required: [id, at, actorName, action, recordType]
+      properties:
+        id:
+          type: string
+          format: uuid
+        at:
+          type: string
+          format: date-time
+        actorId:
+          type: string
+          format: uuid
+        actorName:
+          type: string
+          description: The user's name, or "System"
+        action:
+          type: string
+          example: staff.role-changed
+        recordType:
+          type: string
+          example: staff
+        recordId:
+          type: string
+        before:
+          type: object
+          additionalProperties: true
+        after:
+          type: object
+          additionalProperties: true
+        reason:
+          type: string
+        ip:
+          type: string
+
+    AuditEntryPage:
+      type: object
+      required: [items, page, size, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEntry"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
