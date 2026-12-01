@@ -16,6 +16,60 @@ class PlatformApi {
 
   final ApiClient apiClient;
 
+  /// Minimum and latest version of an app (forced-update screen)
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [AppKind] app (required):
+  Future<Response> getAppConfigWithHttpInfo(AppKind app,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/public/app-config';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+      queryParams.addAll(_queryParams('', 'app', app));
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Minimum and latest version of an app (forced-update screen)
+  ///
+  /// Parameters:
+  ///
+  /// * [AppKind] app (required):
+  Future<AppConfig?> getAppConfig(AppKind app,) async {
+    final response = await getAppConfigWithHttpInfo(app,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AppConfig',) as AppConfig;
+    
+    }
+    return null;
+  }
+
   /// Check that the API is reachable
   ///
   /// Note: This method returns the HTTP [Response].

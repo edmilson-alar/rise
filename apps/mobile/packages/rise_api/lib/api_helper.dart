@@ -55,6 +55,21 @@ String parameterToString(dynamic value) {
   if (value is DateTime) {
     return value.toUtc().toIso8601String();
   }
+  if (value is AppKind) {
+    return AppKindTypeTransformer().encode(value).toString();
+  }
+  if (value is CodeChannel) {
+    return CodeChannelTypeTransformer().encode(value).toString();
+  }
+  if (value is Language) {
+    return LanguageTypeTransformer().encode(value).toString();
+  }
+  if (value is Role) {
+    return RoleTypeTransformer().encode(value).toString();
+  }
+  if (value is StaffRole) {
+    return StaffRoleTypeTransformer().encode(value).toString();
+  }
   return value.toString();
 }
 

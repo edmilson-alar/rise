@@ -182,8 +182,74 @@ class ApiClient {
           return valueString == 'true' || valueString == '1';
         case 'DateTime':
           return value is DateTime ? value : DateTime.tryParse(value);
+        case 'AppConfig':
+          return AppConfig.fromJson(value);
+        case 'AppKind':
+          return AppKindTypeTransformer().decode(value);
+        case 'AuditEntry':
+          return AuditEntry.fromJson(value);
+        case 'AuditEntryPage':
+          return AuditEntryPage.fromJson(value);
+        case 'CodeChannel':
+          return CodeChannelTypeTransformer().decode(value);
+        case 'CodeRequest':
+          return CodeRequest.fromJson(value);
+        case 'CodeSent':
+          return CodeSent.fromJson(value);
+        case 'CodeVerify':
+          return CodeVerify.fromJson(value);
+        case 'Device':
+          return Device.fromJson(value);
+        case 'FieldError':
+          return FieldError.fromJson(value);
+        case 'GuestSession':
+          return GuestSession.fromJson(value);
+        case 'GuestStart':
+          return GuestStart.fromJson(value);
+        case 'Language':
+          return LanguageTypeTransformer().decode(value);
+        case 'Me':
+          return Me.fromJson(value);
+        case 'MeUpdate':
+          return MeUpdate.fromJson(value);
         case 'Ping':
           return Ping.fromJson(value);
+        case 'Problem':
+          return Problem.fromJson(value);
+        case 'RefreshRequest':
+          return RefreshRequest.fromJson(value);
+        case 'Role':
+          return RoleTypeTransformer().decode(value);
+        case 'RoleGrant':
+          return RoleGrant.fromJson(value);
+        case 'Session':
+          return Session.fromJson(value);
+        case 'Setting':
+          return Setting.fromJson(value);
+        case 'SettingChange':
+          return SettingChange.fromJson(value);
+        case 'SettingHistoryEntry':
+          return SettingHistoryEntry.fromJson(value);
+        case 'StaffChallenge':
+          return StaffChallenge.fromJson(value);
+        case 'StaffInvite':
+          return StaffInvite.fromJson(value);
+        case 'StaffLogin':
+          return StaffLogin.fromJson(value);
+        case 'StaffPasswordReset':
+          return StaffPasswordReset.fromJson(value);
+        case 'StaffRole':
+          return StaffRoleTypeTransformer().decode(value);
+        case 'StaffSetPassword':
+          return StaffSetPassword.fromJson(value);
+        case 'StaffUpdate':
+          return StaffUpdate.fromJson(value);
+        case 'StaffUser':
+          return StaffUser.fromJson(value);
+        case 'StaffUserPage':
+          return StaffUserPage.fromJson(value);
+        case 'StaffVerify':
+          return StaffVerify.fromJson(value);
         default:
           dynamic match;
           if (value is List && (match = _regList.firstMatch(targetType)?.group(1)) != null) {

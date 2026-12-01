@@ -3,17 +3,23 @@
 # Needs Docker. Run from the repository root:  sh contracts/openapi/generate-dart-client.sh
 # CI runs it and fails if the result differs from the committed client.
 set -eu
+# Git Bash on Windows rewrites /local paths; turn that off.
+export MSYS_NO_PATHCONV=1
 
 GENERATOR_IMAGE="openapitools/openapi-generator-cli:v7.14.0"
 OUT="apps/mobile/packages/rise_api"
+TMP="$OUT.tmp"
 
-rm -rf "$OUT"
+# Generate into a temporary folder, so a failed run never leaves a half-written client
+rm -rf "$TMP"
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/local" "$GENERATOR_IMAGE" generate \
   -i /local/contracts/openapi/rise-api.yaml \
   -g dart \
-  -o "/local/$OUT" \
+  -o "/local/$TMP" \
   --additional-properties=pubName=rise_api,pubLibrary=rise_api,pubDescription="Rise API client (generated)",pubAuthor=Rise,pubVersion=0.1.0,hideGenerationTimestamp=true \
   --global-property=apiTests=false,modelTests=false,apiDocs=false,modelDocs=false
+rm -rf "$OUT"
+mv "$TMP" "$OUT"
 
 # Fit the generated package into the Flutter workspace
 rm -rf "$OUT/.travis.yml" "$OUT/git_push.sh" "$OUT/test" "$OUT/doc" "$OUT/.openapi-generator-ignore"
